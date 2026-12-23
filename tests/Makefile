@@ -1,62 +1,90 @@
-NAME = test_basic
-STDIN = test_stdin
-LEAKS = test_leaks
-ERRORS = test_errors
-MULTIPLE = test_multiple
+NAME		= tester
 
-CC = cc
-CFLAGS = -Wall -Wextra -Werror
+CC			= cc
+CFLAGS		= -Wall -Wextra -Werror
+CPPFLAGS	= -I..
+LDFLAGS		=
+DEPFLAGS	= -MMD -MP
+DEBUG_FLAGS	= -g3 -O0 -fsanitize=address,undefined \
+			  -fno-omit-frame-pointer -fno-sanitize-recover=all
 
-CORE_SRC = ../get_next_line.c \
-           ../get_next_line_utils.c
+SRC_DIR		= ..
+OBJ_DIR		= obj
 
-BONUS_SRC = ../get_next_line_bonus.c \
-            ../get_next_line_utils_bonus.c
+MANDATORY_SRC	= tester.c \
+				  get_next_line.c \
+				  get_next_line_utils.c
 
-ifneq ($(M),)
-	ifneq ($(B),)
-		$(error Choose either M or B)
-	endif
-	GNL_SRC = $(CORE_SRC)
-else ifneq ($(B),)
-	GNL_SRC = $(BONUS_SRC)
-else
-	GNL_SRC = $(CORE_SRC)
+BONUS_SRC		= tester.c \
+				  get_next_line_bonus.c \
+				  get_next_line_utils_bonus.c
+
+SRC			= $(MANDATORY_SRC)
+
+ifdef BONUS
+SRC			= $(BONUS_SRC)
+CPPFLAGS	+= -DBONUS
 endif
 
-BUFFER_FLAG = $(if $(BUFFER_SIZE),-D BUFFER_SIZE=$(BUFFER_SIZE))
+ifdef DEBUG
+OBJ_DIR		:= obj/debug
+else
+OBJ_DIR		:= obj/normal
+endif
 
-SRC = test_basic.c $(GNL_SRC)
-STDIN_SRC = test_stdin.c $(GNL_SRC)
-LEAKS_SRC = test_leaks.c $(GNL_SRC)
-ERRORS_SRC = test_errors.c $(GNL_SRC)
-MULTIPLE_SRC = test_multiple.c $(BONUS_SRC)
+ifeq ($(MALLOC_WRAP),1)
+LDFLAGS		+= -Wl,--wrap=malloc
+CPPFLAGS	+= -DMALLOC_WRAP
+endif
 
-all: $(NAME) $(STDIN) $(LEAKS) $(ERRORS) $(MULTIPLE)
+ifneq ($(BUFFER_SIZE),)
+CPPFLAGS	+= -D BUFFER_SIZE=$(BUFFER_SIZE)
+endif
 
-$(NAME): $(SRC)
-	$(CC) $(CFLAGS) $(BUFFER_FLAG) -I.. $(SRC) -o $@
+OBJ			= $(addprefix $(OBJ_DIR)/, $(notdir $(SRC:.c=.o)))
+DEPS		= $(OBJ:.o=.d)
 
-$(STDIN): $(STDIN_SRC)
-	$(CC) $(CFLAGS) $(BUFFER_FLAG) -I.. $(STDIN_SRC) -o $@
+vpath %.c $(SRC_DIR)
 
-$(LEAKS): $(LEAKS_SRC)
-	$(CC) $(CFLAGS) $(BUFFER_FLAG) -I.. $(LEAKS_SRC) -Wl,--wrap=malloc -o $@
+include config/colors.mk
+include config/banners.mk
 
-$(ERRORS): $(ERRORS_SRC)
-	$(CC) $(CFLAGS) $(BUFFER_FLAG) -I.. $(ERRORS_SRC) -o $@
+all: banner $(NAME)
 
-$(MULTIPLE): $(MULTIPLE_SRC)
-	$(CC) $(CFLAGS) $(BUFFER_FLAG) -I.. $(MULTIPLE_SRC) -o $@
+banner:
+	@printf '%b' "$$BANNER"
 
-test: all
-	./$(NAME) files/*
+$(NAME): $(OBJ)
+	@printf "$(C_CLEAR_LINE)$(C_YELLOW)$(C_BOLD)Linking: $(C_WHITE)%s$(C_RESET)\n" "$@"
+	@$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
+	@printf "$(C_GREEN)$(C_BOLD)GNL tester built successfully!$(C_RESET)\n"
+
+$(OBJ_DIR)/%.o: %.c Makefile
+	@mkdir -p $(OBJ_DIR)
+	@printf '%b' "$(C_CLEAR_LINE)$(C_BLUE)  ›  Compiling: $(C_WHITE)$<...$(C_RESET)\n"
+	$(CC) $(CFLAGS) $(CPPFLAGS) $(DEPFLAGS) -c $< -o $@
+
+bonus:
+	@$(MAKE) --no-print-directory re BONUS=1
+
+debug:
+	@$(MAKE) --no-print-directory re DEBUG=1 \
+		CFLAGS="$(CFLAGS) $(DEBUG_FLAGS)"
+
+bdebug:
+	@$(MAKE) --no-print-directory re BONUS=1 DEBUG=1 \
+		CFLAGS="$(CFLAGS) $(DEBUG_FLAGS)"
 
 clean:
+	@rm -rf obj
+	@printf "$(C_YELLOW)Object files cleaned.$(C_RESET)\n"
 
 fclean: clean
-	rm -f $(NAME) $(STDIN) $(LEAKS) $(ERRORS) $(MULTIPLE)
+	@rm -f $(NAME)
+	@printf "$(C_RED)Executable removed.$(C_RESET)\n"
 
 re: fclean all
 
-.PHONY: all test clean fclean re
+-include $(DEPS)
+
+.PHONY: all bonus debug bdebug clean fclean re banner

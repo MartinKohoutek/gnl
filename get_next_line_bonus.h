@@ -6,7 +6,7 @@
 /*   By: mkohoute <mkohoute@student.42prague.fr>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/28 17:56:35 by marti             #+#    #+#             */
-/*   Updated: 2026/12/13 23:44:44 by mkohoute         ###   ########.fr       */
+/*   Updated: 2026/12/22 08:04:40 by mkohoute         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,6 +20,7 @@
 # endif
 
 # define MAX_FD 1024
+# define DELIMITER '\n'
 
 typedef enum e_status
 {

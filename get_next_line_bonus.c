@@ -6,7 +6,7 @@
 /*   By: mkohoute <mkohoute@student.42prague.fr>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/28 17:56:14 by marti             #+#    #+#             */
-/*   Updated: 2026/12/14 00:02:12 by mkohoute         ###   ########.fr       */
+/*   Updated: 2026/12/22 08:04:59 by mkohoute         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,7 +48,7 @@ char	*get_next_line(int fd)
 	while (1)
 	{
 		status = parsec(ctx, &line, &c);
-		if (status != STATUS_OK || c == '\n')
+		if (status != STATUS_OK || c == DELIMITER)
 			break ;
 	}
 	if (status != STATUS_OK)

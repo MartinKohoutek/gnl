@@ -6,7 +6,7 @@
 /*   By: mkohoute <mkohoute@student.42prague.fr>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/10/28 17:56:35 by marti             #+#    #+#             */
-/*   Updated: 2026/12/14 08:13:18 by mkohoute         ###   ########.fr       */
+/*   Updated: 2026/12/22 08:04:02 by mkohoute         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,6 +18,8 @@
 # ifndef BUFFER_SIZE
 #  define BUFFER_SIZE 5
 # endif
+
+# define DELIMITER '\n'
 
 typedef enum e_status
 {
